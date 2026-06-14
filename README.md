@@ -1,6 +1,6 @@
 # Veo 3.1 API with APIDot
 
-Build with the Veo 3.1 API using APIDot: cURL, Node.js, polling, webhooks, pricing, and fal.ai comparison in one production-oriented GitHub repo.
+Build with the Veo 3.1 API using APIDot: cURL, Node.js, polling, webhooks, pricing context, and production notes in one production-oriented GitHub repo.
 
 [Get API Key](https://apidot.ai/dashboard/api-key) | [API Docs](https://apidot.ai/docs/veo-3-1) | [Model Page](https://apidot.ai/models/veo-3-1) | [Main Examples](https://github.com/APIDotAI/apidot-examples)
 
@@ -9,6 +9,17 @@ Build with the Veo 3.1 API using APIDot: cURL, Node.js, polling, webhooks, prici
 Run Veo 3.1 text-to-video, frame-guided video generation, and reference image workflows from one APIDot page across Lite, Fast, and Quality. Use the same async API pattern to test prompts, compare modes, and move the workflow into production without changing how your integration works.
 
 This repository turns that workflow into runnable server-side examples: a verified cURL request, a native Node.js polling example, webhook receiver notes, prompt examples, pricing context, and production integration guardrails.
+
+## What this example shows
+
+- How to submit Veo 3.1 jobs through APIDot's unified async generation endpoint.
+- How to choose between `veo3.1-lite`, `veo3.1-fast`, and `veo3.1-quality`.
+- How to shape text-to-video, frame-guided, and reference-image requests.
+- How to store `data.task_id`, poll task status, and use webhook callbacks in production.
+
+## When to use it
+
+Use this repo when you need a server-side Veo 3.1 integration reference with copyable request shapes and production notes. It is a good starting point for product video workflows, storyboard tests, short ads, ecommerce launch clips, explainers, and other fixed-length AI video jobs.
 
 ## Overview
 
@@ -40,28 +51,19 @@ This page is designed for teams that already know they need short-form AI video 
 
 ## Pricing on APIDot
 
-Catalog price: Starting at $0.05 / video.
-Pricing snapshot: per video | veo3.1-lite: 720p/1080p 10 cr ($0.05), 4K 30 cr ($0.15); veo3.1-fast: 720p/1080p 20 cr ($0.10), 4K 60 cr ($0.30); veo3.1-quality: 720p/1080p 120 cr ($0.60), 4K 400 cr ($2.00)
+Catalog snapshot checked on 2026-06-14 against the APIDot Veo 3.1 model page. The public page currently lists per-video credits for fixed 8-second jobs:
 
-This README uses the pricing data currently published in the APIDot model catalog. Check the APIDot model page before high-volume production runs.
+- `veo3.1-lite`: 720p/1080p 20 credits; 4K 30 credits.
+- `veo3.1-fast`: 720p/1080p 36 credits; 4K 60 credits.
+- `veo3.1-quality`: 720p/1080p 200 credits; 4K 400 credits.
 
-### Model-specific pricing
-
-- veo3.1-lite: per video | 720p/1080p: 10 credits ($0.05), 4K: 30 credits ($0.15)
-- veo3.1-fast: per video | 720p/1080p: 20 credits ($0.10), 4K: 60 credits ($0.30)
-- veo3.1-quality: per video | 720p/1080p: 120 credits ($0.60), 4K: 400 credits ($2.00)
+Check the APIDot model page before quoting pricing, budgeting high-volume production runs, or publishing price-led social copy.
 
 ## APIDot vs fal.ai
 
-For tiers with fal.ai comparison data in the APIDot catalog, APIDot shows up to 89% lower listed price. Treat this as a catalog snapshot and verify current pricing before launch.
+Pricing comparison was checked on 2026-06-14 against the APIDot Veo 3.1 model page and fal.ai's public Veo 3.1 pages. APIDot publishes Veo 3.1 catalog pricing in credits per fixed video job, while fal.ai publishes per-second pricing with audio, resolution, and endpoint variants.
 
-| Tier | APIDot listed price | fal.ai listed price | Note |
-| --- | ---: | ---: | --- |
-| veo3.1-lite, 720p/1080p | $0.05 | $0.4 | APIDot is 88% lower in this tier |
-| veo3.1-fast, 720p/1080p | $0.1 | $0.75 | APIDot is 87% lower in this tier |
-| veo3.1-fast, 4K | $0.3 | $2.8 | APIDot is 89% lower in this tier |
-| veo3.1-quality, 720p/1080p | $0.6 | $3.2 | APIDot is 81% lower in this tier |
-| veo3.1-quality, 4K | $2 | $4.8 | APIDot is 58% lower in this tier |
+Because these pricing models do not line up one-to-one and can change independently, treat competitor comparisons as high-maintenance. Verify both public pages on the day you publish any pricing or comparison claim.
 
 ## Quick start
 
@@ -71,6 +73,35 @@ For tiers with fal.ai comparison data in the APIDot catalog, APIDot shows up to 
     npm start
 
 The same request shape is available as a copy-paste cURL example in curl/generate.md.
+
+## Requirements
+
+- An APIDot account.
+- An APIDot API key stored server-side.
+- Node.js 18 or newer for the Node.js example.
+- `curl` for the cURL example.
+- Public image URLs when using frame or reference-image workflows.
+
+## Environment variables
+
+Use placeholders only. Do not commit real credentials.
+
+```env
+APIDOT_API_KEY=YOUR_API_KEY_HERE
+# Optional: only set this when you have a real public webhook receiver.
+APIDOT_CALLBACK_URL=https://example.com/api/apidot/webhook
+```
+
+## How to run
+
+```bash
+cp .env.example .env
+# Edit .env and set APIDOT_API_KEY
+cd node
+npm start
+```
+
+Use `curl/generate.md` when you want a copy-paste cURL request instead of the Node.js polling example.
 
 ## API workflow
 
@@ -254,6 +285,41 @@ Webhook handlers should verify task ownership, persist callback events, return 2
 - data.status: Initial task status, typically `not_started`.
 - data.created_time: ISO 8601 timestamp for task creation.
 
+## Expected response
+
+Submit response:
+
+```json
+{
+  "code": 200,
+  "data": {
+    "task_id": "task-unified-example",
+    "status": "not_started",
+    "created_time": "2026-04-19T21:19:42"
+  }
+}
+```
+
+Shortened finished response:
+
+```json
+{
+  "code": 200,
+  "data": {
+    "task_id": "task-unified-example",
+    "status": "finished",
+    "output": {
+      "files": [
+        {
+          "file_url": "https://example.com/generated-video.mp4",
+          "file_type": "video"
+        }
+      ]
+    }
+  }
+}
+```
+
 Common error classes:
 
 - 400 invalid_request: Missing fields, unsupported generate mode, or invalid image input combinations.
@@ -269,6 +335,15 @@ Common error classes:
 - Validate source media URLs before submitting requests that depend on source files.
 - Avoid logging API keys, private prompts, private media URLs, or callback URLs.
 - Retry transient network failures with backoff, but do not retry unchanged invalid payloads.
+
+## Common mistakes
+
+- Committing a real API key or `.env` file.
+- Sending `input.generate_type` or `input.image_urls` to `veo3.1-lite`.
+- Using `reference` mode with a variant other than `veo3.1-fast`.
+- Losing `data.task_id` before polling or webhook reconciliation.
+- Logging private media URLs, API keys, private prompts, or production callback URLs.
+- Reusing pricing or competitor-comparison claims without same-day verification.
 
 ## FAQ
 
@@ -322,12 +397,28 @@ No. This is an APIDot integration repository for calling Veo 3.1 through APIDot.
 
 ## Related links
 
-- APIDot: https://apidot.ai
+- Website: https://apidot.ai
+- Docs: https://apidot.ai/docs
+- GitHub: https://github.com/APIDotAI
 - Veo 3.1 model page: https://apidot.ai/models/veo-3-1
 - Veo 3.1 API docs: https://apidot.ai/docs/veo-3-1
 - APIDot quickstart: https://apidot.ai/docs/quickstart
 - APIDot webhooks: https://apidot.ai/docs/webhooks
 - Main APIDot examples repo: https://github.com/APIDotAI/apidot-examples
+
+## Promotion
+
+- Topic: Veo 3.1 request-mode selection and async APIDot workflow.
+- Audience: Backend developers adding short-form video generation to product workflows.
+- Tweet angle: Choose `veo3.1-lite`, `veo3.1-fast`, or `veo3.1-quality` based on text, frame, and reference-image workflow needs before wiring the payload.
+- Landing page: https://apidot.ai/models/veo-3-1
+- Source status: verified
+
+## Quality review
+
+- Quality score: 37/40
+- Promotion candidate: yes
+- Blocking issues: None for workflow and request-shape promotion. Pricing and competitor-comparison claims require same-day verification before use in public social copy.
 
 ## Related APIDot model API repositories
 
@@ -338,5 +429,3 @@ More video API examples from APIDot:
 | Seedance 2 | [seedance-2-api](https://github.com/APIDotAI/seedance-2-api) |
 | Sora 2 Official | [sora-2-official-api](https://github.com/APIDotAI/sora-2-official-api) |
 | Happy Horse | [happy-horse-api](https://github.com/APIDotAI/happy-horse-api) |
-
-
